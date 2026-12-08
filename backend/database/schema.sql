@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+
 -- 2. Semesters: Stores academic semester information.
 CREATE TABLE IF NOT EXISTS semesters (
     semester_id SERIAL PRIMARY KEY,

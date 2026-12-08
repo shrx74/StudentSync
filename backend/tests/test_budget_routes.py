@@ -173,6 +173,29 @@ def test_delete_missing_expense(mock_budget):
     assert response.status_code == 404
 
 
+# Test deleting savings target
+@patch("routes.budget_routes.budget")
+def test_delete_savings_target(mock_budget):
+    mock_budget.delete_savings_target.return_value = {"target_id": 1}
+
+    client = create_app().test_client()
+    response = client.delete("/users/1/savings-targets/1")
+
+    assert response.status_code == 200
+    mock_budget.delete_savings_target.assert_called_once_with(1, 1)
+
+
+# Test deleting a missing savings target
+@patch("routes.budget_routes.budget")
+def test_delete_missing_savings_target(mock_budget):
+    mock_budget.delete_savings_target.return_value = None
+
+    client = create_app().test_client()
+    response = client.delete("/users/1/savings-targets/99")
+
+    assert response.status_code == 404
+
+
 # Test updating savings target
 @patch("routes.budget_routes.budget")
 def test_update_savings_target(mock_budget):

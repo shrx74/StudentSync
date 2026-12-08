@@ -168,3 +168,52 @@ def test_dashboard_finance_totals():
     assert finance["total_income"] == 1500.0
     assert finance["total_expenses"] == 750.0
     assert finance["balance"] == 750.0
+
+
+def get_schedule(query, meetings=(), shifts=(), tasks=()):
+    with patch("routes.dashboard_routes.users") as mock_users, \
+            patch("routes.dashboard_routes.academic") as mock_academic, \
+            patch("routes.dashboard_routes.work") as mock_work:
+        mock_users.find_by_id.return_value = {"user_id": 1}
+        mock_academic.get_class_meetings.return_value = list(meetings)
+        mock_academic.get_tasks.return_value = list(tasks)
+        mock_work.get_shifts.return_value = list(shifts)
+
+        return create_app().test_client().get("/users/1/schedule" + query)
+
+
+def test_schedule_for_selected_date():
+    response = get_schedule(
+        "?date=" + TOMORROW.isoformat(),
+        meetings=[meeting("CS2043", TODAY, 9), meeting("CS2263", TOMORROW, 11)],
+        shifts=[shift("Campus Library", TOMORROW, 13, 17)]
+    )
+
+    assert response.status_code == 200
+    assert [item["title"] for item in response.get_json()] == ["CS2263", "Campus Library"]
+
+
+def test_schedule_defaults_to_today():
+    response = get_schedule("", meetings=[meeting("CS2043", TODAY, 9), meeting("CS2263", TOMORROW, 11)])
+
+    assert [item["title"] for item in response.get_json()] == ["CS2043"]
+
+
+def test_schedule_invalid_date():
+    response = get_schedule("?date=not-a-date")
+
+    assert response.status_code == 400
+
+
+def test_schedule_shows_tasks_due_that_day():
+    due_today = datetime.combine(TODAY, time(20, 30)).astimezone()
+    due_tomorrow = datetime.combine(TOMORROW, time(9, 0)).astimezone()
+
+    response = get_schedule("", tasks=[
+        {"title": "Lab Report", "task_type": "assignment", "due_date": due_today},
+        {"title": "Midterm", "task_type": "exam", "due_date": due_tomorrow}
+    ])
+
+    assert response.get_json() == [
+        {"type": "Assignment", "title": "Lab Report", "start": "20:30", "end": None}
+    ]

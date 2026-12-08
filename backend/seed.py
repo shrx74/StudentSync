@@ -1,6 +1,10 @@
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+import bcrypt
 from database.connection import Database
+
+DEMO_EMAIL = "demo@studentsync.example"
+DEMO_PASSWORD = "password123"
 
 
 def seed():
@@ -25,11 +29,18 @@ def seed():
                 ON CONFLICT (email) DO NOTHING
                 RETURNING user_id
                 """,
-                ("Demo Student", "demo@studentsync.example",
-                 "America/Moncton")
+                ("Demo Student", DEMO_EMAIL, "America/Moncton")
             )
 
             user = cursor.fetchone()
+
+            cursor.execute(
+                """
+                UPDATE users SET password_hash = %s
+                WHERE email = %s AND password_hash IS NULL
+                """,
+                (bcrypt.hashpw(DEMO_PASSWORD.encode(), bcrypt.gensalt()).decode(), DEMO_EMAIL)
+            )
 
             if user is None:
                 print("Demo data already exists.")
