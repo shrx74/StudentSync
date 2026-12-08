@@ -26,10 +26,10 @@ function DashboardPage() {
         <>
           {dashboard.conflictMessage && <ConflictBanner message={dashboard.conflictMessage} />}
           <div className="panels">
-            <Schedule date={dashboard.date} items={dashboard.schedule} />
+            <Schedule conflicts={dashboard.conflicts} />
             <Notifications items={dashboard.notifications} />
             <Deadlines items={dashboard.deadlines} />
-            <FinancialOverview tiles={dashboard.finance} />
+            <FinancialOverview tiles={dashboard.finance} savings={dashboard.savings} />
           </div>
         </>
       )}

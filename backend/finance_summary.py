@@ -46,5 +46,6 @@ def savings_progress(target_amount, contributions):
 
     return {
         "total_saved": total_saved,
-        "percent": percent
+        "percent": percent,
+        "completed": total_saved >= target_amount
     }

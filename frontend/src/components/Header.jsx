@@ -1,9 +1,11 @@
 const PAGES = ['Dashboard', 'Academics', 'Work', 'Budgeting']
 
-function Header({ page, onNavigate, onLogout }) {
+function Header({ page, onNavigate, onLogout, onLogoClick }) {
   return (
     <header className="header">
-      <div className="logo">Student<span className="logo-sync">Sync</span></div>
+      <button type="button" className="logo" onClick={onLogoClick}>
+        Student<span className="logo-sync">Sync</span>
+      </button>
       {onLogout && (
         <nav>
           {PAGES.map((name) => (

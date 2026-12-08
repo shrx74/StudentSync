@@ -21,9 +21,14 @@ body {
 }
 
 .logo {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
   font-size: 24px;
   font-weight: 700;
   color: #FFFFFF;
+  cursor: pointer;
 }
 
 .logo-sync {
@@ -89,13 +94,36 @@ body {
 
 .panel-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
 .panel-header h2 {
   margin: 0;
+}
+
+.date-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-picker input {
+  padding: 4px;
+  border: 1px solid #AAAAAA;
+  font: inherit;
+  font-size: 14px;
+}
+
+.arrow-button {
+  display: flex;
+  padding: 6px;
+  border: 1px solid #AAAAAA;
+  background: #FFFFFF;
+  cursor: pointer;
 }
 
 .items {
@@ -197,6 +225,56 @@ body {
 .tile-value {
   font-size: 18px;
   font-weight: 700;
+}
+
+.goal {
+  position: relative;
+}
+
+.delete-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: #B71A22;
+  cursor: pointer;
+}
+
+.goal-reached {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E8A3C;
+}
+
+.tile-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.plain-arrows {
+  display: flex;
+}
+
+.plain-arrows button {
+  display: flex;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tile-value.positive {
+  color: #1E8A3C;
+}
+
+.tile-value.negative {
+  color: #B71A22;
 }
 
 .progress-track {

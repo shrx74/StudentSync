@@ -151,6 +151,16 @@ def update_target(user_id, target_id):
     )
 
 
+@budget_bp.route(
+    "/users/<int:user_id>/savings-targets/<int:target_id>",
+    methods=["DELETE"]
+)
+def delete_target(user_id, target_id):
+    return finance_response(
+        budget.delete_savings_target(user_id, target_id)
+    )
+
+
 # Savings contribution routes
 @budget_bp.route(
     "/users/<int:user_id>/savings-targets/<int:target_id>/contributions",
