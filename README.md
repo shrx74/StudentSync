@@ -3,14 +3,14 @@
 StudentSync helps students manage their classes, work shifts and finances in one place.
 
 ## Database
-Create `backend/.env` with the team's database connection string:
+Uses PostgreSQL. Create a database, then create `backend/.env`:
 ```
-DATABASE_URL=<connection string from the team>
+DATABASE_URL=postgresql://postgres:<password>@localhost:5432/studentsync
 ```
-For a new, empty database, create the tables and demo data once:
+Create the tables and demo data once:
 ```
 cd backend
-python -c "from database.connection import Database; c = Database.connect(); c.execute(open('database/schema.sql').read()); c.commit()"
+psql -U postgres -d studentsync -f database/schema.sql
 python seed.py
 ```
 
