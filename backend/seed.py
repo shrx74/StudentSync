@@ -1,9 +1,22 @@
+import os
+from dotenv import load_dotenv
+from werkzeug.security import generate_password_hash
+
+load_dotenv()
+
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from database.connection import Database
 
 
 def seed():
+
+    password = os.getenv("DEMO_PASSWORD")
+    if not password or not 12 <= len(password) <= 128:
+        raise ValueError(
+            "Configure a valid DEMO_PASSWORD in .env"
+        )
+    password_hash = generate_password_hash(password)
 
     now = datetime.now(ZoneInfo("America/Moncton"))
     today = now.date()
@@ -20,18 +33,37 @@ def seed():
             # Create demo user
             cursor.execute(
                 """
-                INSERT INTO users (full_name, email, timezone)
-                VALUES (%s, %s, %s)
+                INSERT INTO users
+                (full_name, email, timezone, password_hash)
+                VALUES (%s, %s, %s, %s)
                 ON CONFLICT (email) DO NOTHING
                 RETURNING user_id
                 """,
-                ("Demo Student", "demo@studentsync.example",
-                 "America/Moncton")
+                (
+                    "Demo Student",
+                    "demo@studentsync.example",
+                    "America/Moncton",
+                    password_hash
+                )
             )
 
             user = cursor.fetchone()
 
             if user is None:
+
+                cursor.execute(
+                    """
+                    UPDATE users
+                    SET password_hash = %s
+                    WHERE email = %s
+                    AND password_hash IS NULL
+                    """,
+                    (
+                        password_hash,
+                        "demo@studentsync.example"
+                    )
+                )
+
                 print("Demo data already exists.")
                 return
 
