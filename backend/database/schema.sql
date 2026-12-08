@@ -9,6 +9,9 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_normalized_idx
+ON users (LOWER(TRIM(email)));
+
 -- 2. Semesters: Stores academic semester information.
 CREATE TABLE IF NOT EXISTS semesters (
     semester_id SERIAL PRIMARY KEY,
