@@ -120,6 +120,16 @@ class BudgetRepository:
              user_id, target_id)
         )
 
+    def delete_savings_target(self, user_id, target_id):
+        return query(
+            """
+            DELETE FROM savings_targets
+            WHERE user_id = %s AND target_id = %s
+            RETURNING target_id
+            """,
+            (user_id, target_id)
+        )
+
     # Savings contributions
     def create_contribution(self, user_id, data):
         return query(

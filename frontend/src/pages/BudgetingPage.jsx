@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { FaPlus, FaPiggyBank } from 'react-icons/fa'
+import { FaPlus, FaPiggyBank, FaTimes } from 'react-icons/fa'
 import { IoWalletOutline } from 'react-icons/io5'
 import { request } from '../api'
 import { money } from '../format'
@@ -54,6 +54,11 @@ function BudgetingPage() {
     request(path, { method: 'DELETE' })
       .then(loadBudget)
       .catch((err) => setErrors({ list: err.message }))
+  }
+
+  function removeGoal(targetId) {
+    setContribution(EMPTY_CONTRIBUTION)
+    remove(`/savings-targets/${targetId}`)
   }
 
   const transactions = finance
@@ -176,12 +181,16 @@ function BudgetingPage() {
           <h2><FaPiggyBank /> Savings</h2>
           <div className="items">
             {finance && finance.savings_targets.map((goal) => (
-              <div className="tile" key={goal.target_id}>
+              <div className="tile goal" key={goal.target_id}>
+                <button type="button" className="delete-x" onClick={() => removeGoal(goal.target_id)} aria-label="Delete goal">
+                  <FaTimes />
+                </button>
                 <div className="item-small">{goal.target_name}</div>
                 <div className="tile-value">{money(goal.total_saved)} / {money(goal.target_amount)}</div>
                 <div className="progress-track">
                   <div className="progress-fill" style={{ width: `${goal.percent}%` }}></div>
                 </div>
+                {goal.completed && <div className="goal-reached">Goal reached</div>}
               </div>
             ))}
           </div>

@@ -33,6 +33,7 @@ def test_savings_progress():
 
     assert result["total_saved"] == Decimal("250")
     assert result["percent"] == 50
+    assert result["completed"] is False
 
 
 # Test 4: Savings exceed target
@@ -41,6 +42,7 @@ def test_savings_exceed_target():
 
     assert result["total_saved"] == Decimal("600")
     assert result["percent"] == 100
+    assert result["completed"] is True
 
 
 # Test 5: No savings contributions

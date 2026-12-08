@@ -11,6 +11,7 @@ import BudgetingPage from './pages/BudgetingPage'
 function App() {
   const [page, setPage] = useState('Dashboard')
   const [userId, setUserId] = useState(currentUserId())
+  const [loginKey, setLoginKey] = useState(0)
 
   function handleLogin(user) {
     localStorage.setItem('user_id', user.user_id)
@@ -26,9 +27,9 @@ function App() {
   if (!userId) {
     return (
       <div className="page">
-        <Header />
+        <Header onLogoClick={() => setLoginKey(loginKey + 1)} />
         <main className="dashboard">
-          <LoginPage onLogin={handleLogin} />
+          <LoginPage key={loginKey} onLogin={handleLogin} />
         </main>
         <Footer />
       </div>
@@ -37,7 +38,7 @@ function App() {
 
   return (
     <div className="page">
-      <Header page={page} onNavigate={setPage} onLogout={handleLogout} />
+      <Header page={page} onNavigate={setPage} onLogout={handleLogout} onLogoClick={() => setPage('Dashboard')} />
       <main className="dashboard">
         {page === 'Dashboard' && <DashboardPage />}
         {page === 'Academics' && <AcademicsPage />}
