@@ -1,7 +1,9 @@
-export const USER_ID = 1
+export function currentUserId() {
+  return localStorage.getItem('user_id')
+}
 
-export async function request(path, options = {}) {
-  const response = await fetch(`/users/${USER_ID}${path}`, {
+async function send(url, options = {}) {
+  const response = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   })
@@ -12,4 +14,12 @@ export async function request(path, options = {}) {
   }
 
   return data
+}
+
+export function request(path, options = {}) {
+  return send(`/users/${currentUserId()}${path}`, options)
+}
+
+export function account(action, details) {
+  return send(`/users/${action}`, { method: 'POST', body: JSON.stringify(details) })
 }
