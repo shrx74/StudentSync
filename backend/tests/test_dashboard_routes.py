@@ -45,7 +45,9 @@ def get_dashboard(tasks=(), meetings=(), shifts=(), conflicts=(), incomes=(), ex
             patch("routes.dashboard_routes.work") as mock_work, \
             patch("routes.dashboard_routes.ConflictService") as mock_service, \
             patch("routes.dashboard_routes.budget") as mock_budget, \
+            patch("routes.dashboard_routes.study") as mock_study, \
             patch("routes.reminder_routes.academic") as mock_tasks:
+        mock_study.get_study_sessions.return_value = []
         mock_users.find_by_id.return_value = {"user_id": 1}
         mock_service.return_value.get_conflicts.return_value = list(conflicts)
         mock_budget.get_incomes.return_value = list(incomes)
@@ -170,10 +172,12 @@ def test_dashboard_finance_totals():
     assert finance["balance"] == 750.0
 
 
-def get_schedule(query, meetings=(), shifts=(), tasks=()):
+def get_schedule(query, meetings=(), shifts=(), tasks=(), sessions=()):
     with patch("routes.dashboard_routes.users") as mock_users, \
             patch("routes.dashboard_routes.academic") as mock_academic, \
-            patch("routes.dashboard_routes.work") as mock_work:
+            patch("routes.dashboard_routes.work") as mock_work, \
+            patch("routes.dashboard_routes.study") as mock_study:
+        mock_study.get_study_sessions.return_value = list(sessions)
         mock_users.find_by_id.return_value = {"user_id": 1}
         mock_academic.get_class_meetings.return_value = list(meetings)
         mock_academic.get_tasks.return_value = list(tasks)
@@ -216,4 +220,18 @@ def test_schedule_shows_tasks_due_that_day():
 
     assert response.get_json() == [
         {"type": "Assignment", "title": "Lab Report", "start": "20:30", "end": None}
+    ]
+
+
+def test_schedule_shows_study_sessions_that_day():
+    today_start = datetime.combine(TODAY, time(15, 0)).astimezone()
+    tomorrow_start = datetime.combine(TOMORROW, time(15, 0)).astimezone()
+
+    response = get_schedule("", sessions=[
+        {"title": "Study for final", "start_time": today_start, "end_time": today_start + timedelta(hours=2)},
+        {"title": "Review notes", "start_time": tomorrow_start, "end_time": tomorrow_start + timedelta(hours=1)}
+    ])
+
+    assert response.get_json() == [
+        {"type": "Study Session", "title": "Study for final", "start": "15:00", "end": "17:00"}
     ]

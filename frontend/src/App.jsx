@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Footer from './components/Footer'
 import Header from './components/Header'
 import { currentUserId } from './api'
 import LoginPage from './pages/LoginPage'
@@ -31,7 +30,6 @@ function App() {
         <main className="dashboard">
           <LoginPage key={loginKey} onLogin={handleLogin} />
         </main>
-        <Footer />
       </div>
     )
   }
@@ -45,7 +43,6 @@ function App() {
         {page === 'Work' && <WorkPage />}
         {page === 'Budgeting' && <BudgetingPage />}
       </main>
-      <Footer />
     </div>
   )
 }

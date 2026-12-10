@@ -6,6 +6,7 @@ from conflict_service import ConflictService
 from finance_summary import savings_progress, summarize
 from repositories.academic_repository import AcademicRepository
 from repositories.budget_repository import BudgetRepository
+from repositories.study_repository import StudyRepository
 from repositories.user_repository import UserRepository
 from repositories.work_repository import WorkRepository
 from routes.budget_routes import finance_json
@@ -18,6 +19,7 @@ users = UserRepository()
 academic = AcademicRepository()
 work = WorkRepository()
 budget = BudgetRepository()
+study = StudyRepository()
 
 
 def schedule_for(user_id, day):
@@ -46,6 +48,18 @@ def schedule_for(user_id, day):
                 "start": start.strftime("%H:%M"),
                 "end": end.strftime("%H:%M"),
                 "estimated_earnings": calculate_earnings(shift)["estimated_earnings"]
+            })
+
+    for session in study.get_study_sessions(user_id):
+        start = session["start_time"].astimezone()
+        end = session["end_time"].astimezone()
+
+        if start.date() == day:
+            schedule.append({
+                "type": "Study Session",
+                "title": session["title"],
+                "start": start.strftime("%H:%M"),
+                "end": end.strftime("%H:%M")
             })
 
     for task in academic.get_tasks(user_id):
