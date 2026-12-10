@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
-import { FaRegClock, FaPlus } from 'react-icons/fa'
+import { FaRegClock, FaPlus, FaBookOpen } from 'react-icons/fa'
 import { request } from '../api'
-import { dateTime } from '../format'
+import { clockTime, dateTime } from '../format'
 
 const TASK_TYPES = ['assignment', 'project', 'quiz', 'exam', 'other']
 const EMPTY_TASK = { title: '', due_date: '', task_type: 'assignment' }
+const EMPTY_SESSION = { title: '', start_time: '', end_time: '' }
 
 function AcademicsPage() {
   const [tasks, setTasks] = useState([])
   const [form, setForm] = useState(EMPTY_TASK)
   const [error, setError] = useState('')
+  const [sessions, setSessions] = useState([])
+  const [session, setSession] = useState(EMPTY_SESSION)
+  const [sessionError, setSessionError] = useState('')
 
   function loadTasks() {
     request('/tasks')
@@ -17,7 +21,16 @@ function AcademicsPage() {
       .catch((err) => setError(err.message))
   }
 
-  useEffect(loadTasks, [])
+  function loadSessions() {
+    request('/study-sessions')
+      .then(setSessions)
+      .catch((err) => setSessionError(err.message))
+  }
+
+  useEffect(() => {
+    loadTasks()
+    loadSessions()
+  }, [])
 
   function handleChange(event) {
     setForm({ ...form, [event.target.name]: event.target.value })
@@ -41,6 +54,34 @@ function AcademicsPage() {
     request(`/tasks/${taskId}`, { method: 'DELETE' })
       .then(loadTasks)
       .catch((err) => setError(err.message))
+  }
+
+  function handleSessionChange(event) {
+    setSession({ ...session, [event.target.name]: event.target.value })
+  }
+
+  function handleSessionSubmit(event) {
+    event.preventDefault()
+    setSessionError('')
+
+    const newSession = {
+      title: session.title,
+      start_time: session.start_time && new Date(session.start_time).toISOString(),
+      end_time: session.end_time && new Date(session.end_time).toISOString(),
+    }
+
+    request('/study-sessions', { method: 'POST', body: JSON.stringify(newSession) })
+      .then(() => {
+        setSession(EMPTY_SESSION)
+        loadSessions()
+      })
+      .catch((err) => setSessionError(err.message))
+  }
+
+  function handleSessionDelete(sessionId) {
+    request(`/study-sessions/${sessionId}`, { method: 'DELETE' })
+      .then(loadSessions)
+      .catch((err) => setSessionError(err.message))
   }
 
   return (
@@ -82,6 +123,44 @@ function AcademicsPage() {
                   <div className="item-small">{task.task_type} · {dateTime(task.due_date)}</div>
                 </div>
                 <button type="button" className="link-button" onClick={() => handleDelete(task.task_id)}>
+                  Delete
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="panel">
+          <h2><FaPlus /> Add a Study Session</h2>
+          <form className="form" onSubmit={handleSessionSubmit}>
+            <label>
+              Title
+              <input name="title" value={session.title} onChange={handleSessionChange} />
+            </label>
+            <label>
+              Start
+              <input type="datetime-local" name="start_time" value={session.start_time} onChange={handleSessionChange} />
+            </label>
+            <label>
+              End
+              <input type="datetime-local" name="end_time" value={session.end_time} onChange={handleSessionChange} />
+            </label>
+            {sessionError && <p className="error">{sessionError}</p>}
+            <button type="submit" className="button">Add study session</button>
+          </form>
+        </section>
+
+        <section className="panel">
+          <h2><FaBookOpen /> Study Sessions</h2>
+          <div className="items">
+            {sessions.length === 0 && <p className="empty">No study sessions yet.</p>}
+            {sessions.map((item) => (
+              <div className="item" key={item.session_id}>
+                <div>
+                  <div className="item-title">{item.title}</div>
+                  <div className="item-small">{dateTime(item.start_time)} – {clockTime(item.end_time)}</div>
+                </div>
+                <button type="button" className="link-button" onClick={() => handleSessionDelete(item.session_id)}>
                   Delete
                 </button>
               </div>
